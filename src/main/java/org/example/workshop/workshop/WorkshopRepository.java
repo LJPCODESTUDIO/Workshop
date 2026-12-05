@@ -1,4 +1,4 @@
-package org.example.workshop;
+package org.example.workshop.workshop;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;

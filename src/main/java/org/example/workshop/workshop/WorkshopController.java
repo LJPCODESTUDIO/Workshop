@@ -1,4 +1,4 @@
-package org.example.workshop;
+package org.example.workshop.workshop;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,4 +1,4 @@
-package org.example.workshop;
+package org.example.workshop.workshop;
 
 import org.example.workshop.error.DuplicateWorkshopException;
 import org.example.workshop.error.WorkshopNotFoundException;

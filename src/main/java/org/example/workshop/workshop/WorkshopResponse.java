@@ -1,4 +1,4 @@
-package org.example.workshop;
+package org.example.workshop.workshop;
 
 public record WorkshopResponse(Long id, String title, String category, String presenter, Integer durationMinutes, Integer capacity) {
     public static WorkshopResponse from (Workshop workshop) {

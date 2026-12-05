@@ -1,6 +1,8 @@
-package org.example.workshop;
+package org.example.workshop.workshop;
 
 import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "workshop")
@@ -23,6 +25,9 @@ public class Workshop {
 
     @Column(nullable = false)
     private int capacity;
+
+    @Column(nullable = false, name = "start_time")
+    private LocalDateTime startTime;
 
     public Workshop(String title, String category, String presenter, int durationMinutes, int capacity) {
         this.title = title;
@@ -82,5 +87,13 @@ public class Workshop {
 
     public void setCapacity(int capacity) {
         this.capacity = capacity;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(LocalDateTime startTime) {
+        this.startTime = startTime;
     }
 }
