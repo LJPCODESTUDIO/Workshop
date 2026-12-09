@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle + ' | Campus Workshops'}">Campus Workshops</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header th:fragment="header">
+        <nav class="container" aria-label="Navigation bar">
+            <a class="brand" th:href="@{/}">Campus Workshops</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/signup}">Sign up</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/workshops}">View Workshops</a>
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/bookings}">Manage Bookings</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/workshops}">Manage Workshops</a>
+            <p sec:authorize="isAuthenticated()" sec:authentication="name">Bob</p>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button type="submit">Log out</button>
+            </form>
+        </nav>
+    </header>
+</body>
+</html>
