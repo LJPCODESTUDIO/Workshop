@@ -28,7 +28,6 @@ public class AuthController {
 
     @PostMapping("/signup")
     public String register(@Valid @ModelAttribute("signupForm") SignupForm form, BindingResult errors) {
-        System.out.println(errors);
         if (errors.hasErrors()) {
             return "auth/signup";
         }
@@ -62,5 +61,10 @@ public class AuthController {
         }
 
         return "redirect:/login";
+    }
+
+    @GetMapping("/login")
+    public String showLogin() {
+        return "auth/login";
     }
 }
