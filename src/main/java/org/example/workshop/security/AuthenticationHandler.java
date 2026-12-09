@@ -14,10 +14,11 @@ public class AuthenticationHandler implements AuthenticationSuccessHandler {
                                         Authentication authentication) throws IOException, ServletException {
         String redirect = request.getContextPath();
 
-        if (authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ADMIN"))) {
+        System.out.println(authentication.getAuthorities());
+        if (authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
             redirect = "/admin/workshops";
         }
-        else if (authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("STUDENT"))) {
+        else if (authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"))) {
             redirect = "/workshops";
         }
 

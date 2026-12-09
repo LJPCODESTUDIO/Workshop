@@ -25,7 +25,7 @@ public class SecurityConfig {
                 .defaultSuccessUrl("/")
                 .successHandler(authenticationSuccessHandler())
                 .permitAll()
-        ).build();
+        );
 
         return http.build();
     }

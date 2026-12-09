@@ -4,8 +4,8 @@ This is a simple program that allows students to keep track of campus workshops 
 
 ## Demo Logins
 
-|Name   |Email   |Role   |Password   |
+|Name   |Email   |Role   |Password|
 |---|---|---|---|
 |John Admin|john@admin.com|Admin|admin123|
-|Joe Schmoe|joe@schmoe.com   |Student|joe123|
-|Sally May|sally@may.com   |Student|sally123   |
+|Joe Schmoe|joe@schmoe.com|Student|joe123|
+|Sally May|sally@may.com|Student|sally123|
