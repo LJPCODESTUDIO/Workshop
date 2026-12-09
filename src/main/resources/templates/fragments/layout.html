@@ -9,17 +9,21 @@
 </head>
 <body>
     <header th:fragment="header">
-        <nav class="container" aria-label="Navigation bar">
+        <nav aria-label="Navigation bar">
             <a class="brand" th:href="@{/}">Campus Workshops</a>
-            <a sec:authorize="isAnonymous()" th:href="@{/signup}">Sign up</a>
-            <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
-            <a sec:authorize="hasRole('STUDENT')" th:href="@{/workshops}">View Workshops</a>
-            <a sec:authorize="hasRole('STUDENT')" th:href="@{/bookings}">Manage Bookings</a>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/workshops}">Manage Workshops</a>
-            <p sec:authorize="isAuthenticated()" sec:authentication="name">Bob</p>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                <button type="submit">Log out</button>
-            </form>
+
+            <div class="nav-links">
+                <a sec:authorize="isAnonymous()" th:href="@{/signup}">Sign up</a>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/workshops}">View Workshops</a>
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/bookings}">Manage Bookings</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/workshops}">Manage Workshops</a>
+
+                <p sec:authorize="isAuthenticated()" sec:authentication="name">Bob</p>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
         </nav>
     </header>
 </body>

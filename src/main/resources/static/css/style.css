@@ -1,0 +1,93 @@
+:root {
+    --primary: #00b61a;
+    --button: #3CDD54;
+    --background-secondary: #CCCCCC;
+    --background: white;
+    --danger: #e80000;
+    --message: #2055b7;
+}
+
+* {
+    margin: 0;
+    font-family: Helvetica, Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.container {
+    width: fit-content;
+    margin-inline: auto;
+    text-align: center;
+}
+
+button, .btn {
+    background-color: var(--button);
+    border: none;
+    padding: 0.3rem 0.5rem;
+}
+button:hover, .btn:hover {
+    cursor: pointer;
+    filter: brightness(110%);
+}
+button:active, .btn:active {
+    padding: 0.2rem 0.4rem;
+    margin: 0.1rem 0.1rem;
+}
+
+header {
+    background-color: var(--primary);
+    color: contrast-color(var(--primary));
+    padding: 1rem;
+}
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+nav a {
+    text-decoration: none;
+    color: contrast-color(var(--primary));
+}
+.brand {
+    font-weight: bolder;
+    font-size: larger;
+}
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.nav-links button, a, p {
+    padding: 0.3rem 0.5rem;
+    border: none;
+}
+.nav-links a:hover {
+    background-color: var(--primary);
+    filter: brightness(110%);
+}
+
+.form-card {
+    border: var(--background-secondary) dashed 2px;
+    padding: 1rem;
+    border-radius: 10px;
+}
+.input-group {
+    margin-bottom: 0.5rem;
+}
+.input-group label {
+    display: block;
+    font-weight: bold;
+}
+.input-group input {
+    padding: 0.2rem 0.4rem;
+}
+.field-error {
+    color: var(--danger);
+    border-left: var(--danger) solid 3px;
+    background-color: color-mix(in srgb, var(--danger) 15%, var(--background) 100%);
+}
+
+.message {
+    color: var(--message);
+    border-left: var(--message) solid 3px;
+    background-color: color-mix(in srgb, var(--message) 15%, var(--background) 100%);
+}

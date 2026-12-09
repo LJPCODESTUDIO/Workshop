@@ -6,12 +6,13 @@
 <main class="container">
     <h1>Please Log In</h1>
 
-    <div th:if="${param.error}">
-        Invalid username and password.</div>
-    <div class="message" th:if="${param.logout}">
-        You have been logged out.</div>
-
-    <form th:action="@{/login}" method="post">
+    <form class="form-card" th:action="@{/login}" method="post">
+        <p class="field-error" th:if="${param.error}">
+            Invalid username and password.
+        </p>
+        <p class="message" th:if="${param.logout}">
+            You have been logged out.
+        </p>
         <div class="input-group">
             <label for="username">Email</label>
             <input id="username" type="text" name="username" placeholder="Email"/>
@@ -22,9 +23,9 @@
             <input id="password" type="password" name="password" placeholder="Password"/>
         </div>
 
-        <input type="submit" value="Log in" />
+        <button type="submit">Log in</button>
     </form>
-    <p>Don't have an account? <a th:href="@{/signup}">Sign up</a>.</p>
+    <p>Don't have an account?<a th:href="@{/signup}">Sign up</a></p>
 </main>
 </body>
 </html>
