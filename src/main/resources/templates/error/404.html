@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Error 404')}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <h1>Error 404: Page Not Found</h1>
+
+    <p>The page or workshop you are looking for could not be found.</p>
+
+    <p>It may have been removed or does not exist.</p>
+
+    <div class="page-actions">
+
+        <a class="button-link" th:href="@{/}">
+            Back to Home
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

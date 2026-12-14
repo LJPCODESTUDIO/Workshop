@@ -6,19 +6,18 @@
     --danger: #e80000;
     --message: #2055b7;
 }
-
 * {
     margin: 0;
     font-family: Helvetica, Arial, sans-serif;
     box-sizing: border-box;
 }
-
 .container {
     width: fit-content;
     margin-inline: auto;
     text-align: center;
+    max-width: 100%;
+    padding: 1rem;
 }
-
 button, .btn {
     background-color: var(--button);
     border: none;
@@ -32,10 +31,9 @@ button:active, .btn:active {
     padding: 0.2rem 0.4rem;
     margin: 0.1rem 0.1rem;
 }
-
 header {
     background-color: var(--primary);
-    color: contrast-color(var(--primary));
+    color: black;
     padding: 1rem;
 }
 nav {
@@ -45,7 +43,7 @@ nav {
 }
 nav a {
     text-decoration: none;
-    color: contrast-color(var(--primary));
+    color: black;
 }
 .brand {
     font-weight: bolder;
@@ -64,7 +62,6 @@ nav a {
     background-color: var(--primary);
     filter: brightness(110%);
 }
-
 .form-card {
     border: var(--background-secondary) dashed 2px;
     padding: 1rem;
@@ -85,9 +82,229 @@ nav a {
     border-left: var(--danger) solid 3px;
     background-color: color-mix(in srgb, var(--danger) 15%, var(--background) 100%);
 }
-
 .message {
     color: var(--message);
     border-left: var(--message) solid 3px;
     background-color: color-mix(in srgb, var(--message) 15%, var(--background) 100%);
+}
+
+.login-page, .signup-page {
+    width: 600px;
+    max-width: 100%;
+    margin: 3rem auto;
+}
+.login-page h1, .signup-page h1 {
+    font-size: 32px;
+    margin-bottom: 25px;
+}
+.login-page .form-card, .signup-page .form-card {
+    width: 100%;
+    padding: 30px;
+}
+.login-page .input-group, .signup-page .input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+.login-page label, .signup-page label {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+.login-page input, .signup-page input {
+    width: 100%;
+    height: 45px;
+    font-size: 16px;
+    padding: 10px;
+    border: 1px solid var(--background-secondary);
+}
+.login-page button, .signup-page button {
+    width: 100%;
+    height: 45px;
+    font-size: 18px;
+    font-weight: bold;
+}
+.login-page button:active, .signup-page button:active {
+    margin: 0;
+}
+.login-page > p, .signup-page > p {
+    font-size: 16px;
+    margin-top: 15px;
+}
+.login-page .field-error, .signup-page .field-error {
+    margin-top: 8px;
+    padding: 8px;
+}
+.login-page .message, .signup-page .message {
+    margin-bottom: 15px;
+    padding: 10px;
+}
+
+.container h1 {
+    margin-bottom: 1rem;
+}
+.container h2 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+.table-container {
+    max-width: calc(100vw - 2rem);
+    overflow-x: auto;
+    margin: 1rem auto;
+}
+.workshop-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--background);
+}
+.workshop-table th {
+    background-color: var(--primary);
+    color: black;
+    padding: 0.8rem;
+    border: 1px solid var(--background-secondary);
+    text-align: center;
+}
+.workshop-table td {
+    padding: 0.8rem;
+    border: 1px solid var(--background-secondary);
+    text-align: center;
+}
+.workshop-table tbody tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+.workshop-table tbody tr:hover {
+    background-color: #e5f5e7;
+}
+.seats-available {
+    color: #007a12;
+    font-weight: bold;
+}
+.workshop-full {
+    color: var(--danger);
+    font-weight: bold;
+}
+.workshop-started {
+    color: #666666;
+    font-weight: bold;
+}
+.workshop-details {
+    border: 1px solid var(--background-secondary);
+    padding: 1rem;
+    margin: 1rem auto;
+    text-align: left;
+}
+.workshop-details p {
+    padding: 0.5rem;
+}
+.booking-actions {
+    margin: 1rem 0;
+}
+.booking-actions button {
+    padding: 0.5rem 1rem;
+}
+.page-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+.button-link {
+    display: inline-block;
+    background-color: var(--button);
+    color: black;
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+}
+.button-link:hover {
+    filter: brightness(110%);
+}
+.cancel-button {
+    background-color: var(--danger);
+    color: white;
+    padding: 0.5rem 1rem;
+}
+
+.admin-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.admin-actions form {
+    margin: 0;
+}
+.delete-button {
+    background-color: var(--danger);
+    color: white;
+    padding: 0.5rem 1rem;
+}
+.workshop-form {
+    width: 450px;
+    max-width: 100%;
+    margin: 1rem auto;
+    text-align: left;
+}
+.workshop-form .input-group {
+    margin-bottom: 1rem;
+}
+.workshop-form label {
+    margin-bottom: 0.3rem;
+}
+.workshop-form input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--background-secondary);
+}
+.workshop-form .field-error {
+    margin-top: 0.3rem;
+    padding: 0.5rem;
+}
+.workshop-form button {
+    padding: 0.5rem 1rem;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--message);
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    nav {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .nav-links {
+        gap: 0.5rem;
+    }
+    .container {
+        width: 100%;
+        padding: 0.5rem;
+    }
+    .table-container {
+        max-width: 100%;
+    }
+    .workshop-table th,
+    .workshop-table td {
+        padding: 0.5rem;
+    }
+    .workshop-form {
+        width: 100%;
+    }
+    .admin-actions {
+        flex-direction: column;
+    }
+    .login-page, .signup-page {
+        width: 600px;
+        max-width: 100%;
+        padding: 1rem;
+        margin: 1.5rem auto;
+    }
+    .login-page .form-card, .signup-page .form-card {
+        padding: 20px;
+    }
+    .login-page h1, .signup-page h1 {
+        font-size: 26px;
+    }
 }

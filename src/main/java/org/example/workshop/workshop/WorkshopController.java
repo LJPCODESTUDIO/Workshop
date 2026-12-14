@@ -3,84 +3,132 @@ package org.example.workshop.workshop;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.example.workshop.booking.BookingService;
+import org.example.workshop.error.WorkshopNotFoundException;
 
 import java.util.List;
 import java.util.Optional;
+import java.security.Principal;
 
-@RestController
+@Controller
 @RequestMapping("/workshops")
 public class WorkshopController {
     private WorkshopService service;
+    private BookingService bookingService;
 
-    public WorkshopController(WorkshopService service) {
+    public WorkshopController(WorkshopService service, BookingService bookingService) {
         this.service = service;
+        this.bookingService = bookingService;
     }
 
     // GET requests
 
-    //Get all workshops or filter by category
-    @GetMapping
+    // Get all workshops or filter by category
+    @ResponseBody
+    @GetMapping(produces = "application/json")
     public List<WorkshopResponse> getWorkshops(
-        @RequestParam(required = false) String category) {
-
+            @RequestParam(required = false) String category) {
         if (category == null) {
             return service.findAll();
         }
-
         return service.findByCategory(category);
     }
 
-    @GetMapping("/{id}")
+    @ResponseBody
+    @GetMapping(value = "/{id}", produces = "application/json")
     public WorkshopResponse getById(@PathVariable long id) {
         return service.findById(id);
     }
 
+    @ResponseBody
     @GetMapping("/search")
-    public List<WorkshopResponse> searchForTitle(@RequestParam String title)
-    {
+    public List<WorkshopResponse> searchForTitle(@RequestParam String title) {
         return service.searchByTitle(title);
     }
 
+    @ResponseBody
     @GetMapping("/by-presenter")
-    public List<WorkshopResponse> getByPresenter(@RequestParam String presenter)
-    {
+    public List<WorkshopResponse> getByPresenter(@RequestParam String presenter) {
         return service.findByPresenter(presenter);
     }
 
     // POST requests
+    @ResponseBody
     @PostMapping
     public ResponseEntity<WorkshopResponse> createBook(@RequestBody WorkshopRequest request) {
         WorkshopResponse saved = service.add(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    //Pull requests
-
-    //Update an existing workshop
+    // Update an existing workshop
+    @ResponseBody
     @PutMapping("/{id}")
     public ResponseEntity<WorkshopResponse> updateWorkshop(
             @PathVariable long id,
             @RequestBody WorkshopRequest request) {
-
-        Optional<WorkshopResponse> updated = service.update(id, request);
-
-        if (updated.isEmpty()) {
-            return ResponseEntity.notFound().build();
+        try {
+            Optional<WorkshopResponse> updated = service.update(id, request);
+            if (updated.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(updated.get());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-
-        return ResponseEntity.ok(updated.get());
     }
 
-    //Delete an existing workshop
+    // Delete an existing workshop
+    @ResponseBody
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteWorkshop(@PathVariable Long id) {
-
-        boolean deleted = service.delete(id);
-
-        if (!deleted) {
-            return ResponseEntity.notFound().build();
+        try {
+            boolean deleted = service.delete(id);
+            if (!deleted) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.noContent().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
+    }
 
-        return ResponseEntity.noContent().build();
+    // Display all upcoming workshops
+    @GetMapping(produces = "text/html")
+    public String showWorkshops(Model model, Principal principal) {
+        Long studentId = bookingService.getStudentId(principal.getName());
+        model.addAttribute("workshops", service.findUpcoming(studentId));
+        return "workshops/list";
+    }
+
+    // Display workshop details
+    @GetMapping(value = "/{id}", produces = "text/html")
+    public String showWorkshopDetails(@PathVariable long id, Model model, Principal principal) {
+        Long studentId = bookingService.getStudentId(principal.getName());
+        model.addAttribute("workshop", service.findDetails(id, studentId));
+        return "workshops/detail";
+    }
+
+    // Book a seat
+    @PostMapping("/{id}/book")
+    public String bookWorkshop(@PathVariable long id, Principal principal,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            bookingService.bookWorkshop(id, principal.getName());
+            redirectAttributes.addFlashAttribute("success", "Workshop booked successfully");
+            return "redirect:/bookings";
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/workshops/" + id;
+        }
+    }
+
+    // Display the 404 error page
+    @ExceptionHandler(value = WorkshopNotFoundException.class, produces = "text/html")
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String workshopNotFound() {
+        return "error/404";
     }
 }

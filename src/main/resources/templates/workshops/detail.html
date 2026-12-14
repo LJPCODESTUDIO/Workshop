@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Workshop Details')}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <!--/*@thymesVar id="success" type="java.lang.String"*/-->
+    <!--/*@thymesVar id="error" type="java.lang.String"*/-->
+
+    <h1 th:text="${workshop.title}">Workshop Title</h1>
+
+    <p class="message"
+       th:if="${success != null}"
+       th:text="${success}">
+    </p>
+
+    <p class="field-error"
+       th:if="${error != null}"
+       th:text="${error}">
+    </p>
+
+    <div class="workshop-details">
+
+        <p>
+            <strong>Category:</strong>
+            <span th:text="${workshop.category}"></span>
+        </p>
+
+        <p>
+            <strong>Presenter:</strong>
+            <span th:text="${workshop.presenter}"></span>
+        </p>
+
+        <p>
+            <strong>Start Time:</strong>
+            <span th:text="${#temporals.format(
+                workshop.startTime, 'MMM dd, yyyy h:mm a')}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Duration:</strong>
+            <span th:text="${workshop.durationMinutes + ' minutes'}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Capacity:</strong>
+            <span th:text="${workshop.capacity}"></span>
+        </p>
+
+        <p>
+            <strong>Seats Left:</strong>
+            <span th:text="${workshop.seatsLeft}"></span>
+        </p>
+
+    </div>
+
+    <div class="booking-actions">
+
+        <!-- Workshop has already started -->
+        <p class="field-error"
+           th:if="${workshop.started}">
+            This workshop has already started.
+        </p>
+
+        <!-- Student has already booked -->
+        <p class="message"
+           th:if="${!workshop.started and workshop.alreadyBooked}">
+            You have already booked this workshop.
+        </p>
+
+        <!-- Workshop is full -->
+        <p class="field-error"
+           th:if="${!workshop.started
+               and !workshop.alreadyBooked
+               and workshop.seatsLeft == 0}">
+            This workshop is full.
+        </p>
+
+        <!-- Workshop is available for booking -->
+        <form th:if="${!workshop.started
+                  and !workshop.alreadyBooked
+                  and workshop.seatsLeft > 0}"
+              th:action="@{/workshops/{id}/book(id=${workshop.id})}"
+              method="post">
+
+            <button type="submit">Book a Seat</button>
+
+        </form>
+
+    </div>
+
+    <div class="page-actions">
+
+        <a class="button-link" th:href="@{/workshops}">
+            Back to Workshops
+        </a>
+
+        <a class="button-link" th:href="@{/bookings}">
+            My Bookings
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Workshop Registrations')}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <h1>Workshop Registrations</h1>
+
+    <h2 th:text="${workshop.title}"></h2>
+
+    <div class="workshop-details">
+
+        <p>
+            <strong>Category:</strong>
+            <span th:text="${workshop.category}"></span>
+        </p>
+
+        <p>
+            <strong>Presenter:</strong>
+            <span th:text="${workshop.presenter}"></span>
+        </p>
+
+        <p>
+            <strong>Start Time:</strong>
+            <span th:text="${#temporals.format(
+                workshop.startTime, 'MMM dd, yyyy h:mm a')}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Duration:</strong>
+            <span th:text="${workshop.durationMinutes + ' minutes'}">
+            </span>
+        </p>
+
+        <p>
+            <strong>Capacity:</strong>
+            <span th:text="${workshop.capacity}"></span>
+        </p>
+
+        <p>
+            <strong>Total Registrations:</strong>
+            <span th:text="${workshop.bookingCount}"></span>
+        </p>
+
+        <p>
+            <strong>Seats Left:</strong>
+
+            <span class="seats-available"
+                  th:if="${workshop.seatsLeft > 0}"
+                  th:text="${workshop.seatsLeft}">
+            </span>
+
+            <span class="workshop-full"
+                  th:if="${workshop.seatsLeft == 0}">
+                0 (Full)
+            </span>
+
+        </p>
+
+    </div>
+
+    <h2>Registered Students</h2>
+
+    <p th:if="${#lists.isEmpty(registrations)}">
+        No students have registered for this workshop.
+    </p>
+
+    <div class="table-container"
+         th:unless="${#lists.isEmpty(registrations)}">
+
+        <table class="workshop-table">
+
+            <thead>
+
+            <tr>
+                <th scope="col">Student Name</th>
+                <th scope="col">Email Address</th>
+                <th scope="col">Booking Time</th>
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="registration : ${registrations}">
+
+                <td th:text="${registration.fullName}"></td>
+
+                <td th:text="${registration.email}"></td>
+
+                <td th:text="${#temporals.format(
+                    registration.bookedAt, 'MMM dd, yyyy h:mm a')}">
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="page-actions">
+
+        <a class="button-link"
+           th:href="@{/admin/workshops}">
+            Back to Manage Workshops
+        </a>
+
+        <a class="button-link"
+           th:href="@{/admin/workshops/{id}/edit(id=${workshop.id})}">
+            Edit Workshop
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

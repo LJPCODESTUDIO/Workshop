@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('My Bookings')}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <!--/*@thymesVar id="success" type="java.lang.String"*/-->
+    <!--/*@thymesVar id="error" type="java.lang.String"*/-->
+
+    <h1>My Bookings</h1>
+
+    <p>View and manage your workshop bookings.</p>
+
+    <p class="message"
+       th:if="${success != null}"
+       th:text="${success}">
+    </p>
+
+    <p class="field-error"
+       th:if="${error != null}"
+       th:text="${error}">
+    </p>
+
+    <p th:if="${#lists.isEmpty(bookings)}">
+        You currently have no workshop bookings.
+    </p>
+
+    <div class="table-container"
+         th:unless="${#lists.isEmpty(bookings)}">
+
+        <table class="workshop-table">
+
+            <thead>
+            <tr>
+                <th>Workshop</th>
+                <th>Category</th>
+                <th>Presenter</th>
+                <th>Start Time</th>
+                <th>Duration</th>
+                <th>Booked At</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="booking : ${bookings}">
+
+                <td>
+                    <a th:href="@{/workshops/{id}(id=${booking.workshopId})}"
+                       th:text="${booking.title}">
+                    </a>
+                </td>
+
+                <td th:text="${booking.category}"></td>
+
+                <td th:text="${booking.presenter}"></td>
+
+                <td th:text="${#temporals.format(
+                        booking.startTime, 'MMM dd, yyyy h:mm a')}">
+                </td>
+
+                <td th:text="${booking.durationMinutes + ' minutes'}">
+                </td>
+
+                <td th:text="${#temporals.format(
+                        booking.bookedAt, 'MMM dd, yyyy h:mm a')}">
+                </td>
+
+                <td>
+
+                    <!-- Cancel an upcoming workshop booking -->
+                    <form th:if="${booking.canCancel}"
+                          th:action="@{/bookings/{id}/cancel(id=${booking.id})}"
+                          method="post">
+
+                        <button class="cancel-button" type="submit">
+                            Cancel Booking
+                        </button>
+
+                    </form>
+
+                    <!-- Prevent cancellation after the workshop starts -->
+                    <span class="workshop-started"
+                          th:unless="${booking.canCancel}">
+                            Workshop Started
+                        </span>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="page-actions">
+
+        <a class="button-link" th:href="@{/workshops}">
+            Back to Workshops
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

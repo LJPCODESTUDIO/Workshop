@@ -23,6 +23,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/", "/login", "/signup", "/css/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/signup").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                // Protect administrator REST API operations
+                .requestMatchers(HttpMethod.POST, "/workshops").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/workshops/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/workshops/**").hasRole("ADMIN")
                 .requestMatchers("/workshops", "/workshops/**", "/bookings", "/bookings/**").hasRole("STUDENT")
                 .anyRequest().authenticated()
         ).formLogin(login -> login

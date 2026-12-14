@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head(${heading})}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <h1 th:text="${heading}">Workshop Form</h1>
+
+    <form class="form-card workshop-form"
+          th:action="@{${formAction}}"
+          th:object="${workshopForm}"
+          method="post">
+
+        <div class="input-group">
+
+            <label for="title">Title</label>
+
+            <input id="title"
+                   type="text"
+                   th:field="*{title}"
+                   maxlength="100"
+                   placeholder="Workshop Title"
+                   required>
+
+            <p class="field-error"
+               th:if="${#fields.hasErrors('title')}"
+               th:errors="*{title}">
+            </p>
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="category">Category</label>
+
+            <input id="category"
+                   type="text"
+                   th:field="*{category}"
+                   maxlength="40"
+                   placeholder="Workshop Category"
+                   required>
+
+            <p class="field-error"
+               th:if="${#fields.hasErrors('category')}"
+               th:errors="*{category}">
+            </p>
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="presenter">Presenter</label>
+
+            <input id="presenter"
+                   type="text"
+                   th:field="*{presenter}"
+                   maxlength="100"
+                   placeholder="Presenter Name"
+                   required>
+
+            <p class="field-error"
+               th:if="${#fields.hasErrors('presenter')}"
+               th:errors="*{presenter}">
+            </p>
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="durationMinutes">
+                Duration (Minutes)
+            </label>
+
+            <input id="durationMinutes"
+                   type="number"
+                   th:field="*{durationMinutes}"
+                   min="15"
+                   max="480"
+                   placeholder="Duration in Minutes"
+                   required>
+
+            <p class="field-error"
+               th:if="${#fields.hasErrors('durationMinutes')}"
+               th:errors="*{durationMinutes}">
+            </p>
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="capacity">Capacity</label>
+
+            <input id="capacity"
+                   type="number"
+                   th:field="*{capacity}"
+                   min="1"
+                   max="500"
+                   placeholder="Maximum Number of Students"
+                   required>
+
+            <p class="field-error"
+               th:if="${#fields.hasErrors('capacity')}"
+               th:errors="*{capacity}">
+            </p>
+
+        </div>
+
+        <div class="input-group">
+
+            <label for="startTime">Start Time</label>
+
+            <input id="startTime"
+                   type="datetime-local"
+                   th:field="*{startTime}"
+                   required>
+
+            <p class="field-error"
+               th:if="${#fields.hasErrors('startTime')}"
+               th:errors="*{startTime}">
+            </p>
+
+        </div>
+
+        <div class="page-actions">
+
+            <button type="submit"
+                    th:text="${buttonText}">
+                Save Workshop
+            </button>
+
+            <a class="button-link"
+               th:href="@{/admin/workshops}">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Workshops')}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+    <h1>Upcoming Workshops</h1>
+
+    <p>Browse upcoming workshops and book an available seat.</p>
+
+    <p th:if="${#lists.isEmpty(workshops)}">
+        There are currently no upcoming workshops.
+    </p>
+
+    <div class="table-container"
+         th:unless="${#lists.isEmpty(workshops)}">
+
+        <table class="workshop-table">
+
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Presenter</th>
+                <th>Start Time</th>
+                <th>Duration</th>
+                <th>Seats Left</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="workshop : ${workshops}">
+
+                <td th:text="${workshop.title}"></td>
+
+                <td th:text="${workshop.category}"></td>
+
+                <td th:text="${workshop.presenter}"></td>
+
+                <td th:text="${#temporals.format(
+                        workshop.startTime, 'MMM dd, yyyy h:mm a')}">
+                </td>
+
+                <td th:text="${workshop.durationMinutes + ' minutes'}">
+                </td>
+
+                <td>
+
+                        <span class="seats-available"
+                              th:if="${workshop.seatsLeft > 0}"
+                              th:text="${workshop.seatsLeft}">
+                        </span>
+
+                    <span class="workshop-full"
+                          th:if="${workshop.seatsLeft == 0}">
+                            Full
+                        </span>
+
+                </td>
+
+                <td>
+                    <a class="button-link"
+                       th:href="@{/workshops/{id}(id=${workshop.id})}">
+                        View Details
+                    </a>
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>
