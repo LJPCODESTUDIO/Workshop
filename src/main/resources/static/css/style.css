@@ -270,6 +270,17 @@ input:focus-visible {
     outline-offset: 2px;
 }
 
+.filter-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.filter-box button, .filter-box .button-link {
+    padding: 10px;
+    margin: 10px 0px;
+}
+
 @media (max-width: 768px) {
     nav {
         flex-direction: column;

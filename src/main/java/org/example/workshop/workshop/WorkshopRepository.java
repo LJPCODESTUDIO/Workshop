@@ -12,13 +12,13 @@ import org.springframework.data.repository.query.Param;
 public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     boolean existsByTitleIgnoreCaseAndCategoryIgnoreCaseAndPresenterIgnoreCase(String title, String category, String presenter);
 
-    List<Workshop> findByCategoryIgnoreCaseOrderByIdAsc(String category);
-    List<Workshop> findByPresenterIgnoreCaseOrderByIdAsc(String presenter);
-    List<Workshop> findByTitleContainingIgnoreCaseOrderByIdAsc(String title);
-    List<Workshop> findByCategoryIgnoreCaseAndPresenterIgnoreCaseOrderByIdAsc(String category, String presenter);
-    List<Workshop> findByCategoryIgnoreCaseAndTitleContainingIgnoreCaseOrderByIdAsc(String category, String title);
-    List<Workshop> findByPresenterIgnoreCaseAndTitleContainingIgnoreCaseOrderByIdAsc(String presenter, String title);
-    List<Workshop> findByCategoryIgnoreCaseAndPresenterIgnoreCaseAndTitleContainingIgnoreCaseOrderByIdAsc(String category, String presenter, String title);
+    List<Workshop> findByCategoryContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String category, LocalDateTime startTime);
+    List<Workshop> findByPresenterContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String presenter, LocalDateTime startTime);
+    List<Workshop> findByTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String title, LocalDateTime startTime);
+    List<Workshop> findByCategoryContainingIgnoreCaseAndPresenterContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String category, String presenter, LocalDateTime startTime);
+    List<Workshop> findByCategoryContainingIgnoreCaseAndTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String category, String title, LocalDateTime startTime);
+    List<Workshop> findByPresenterContainingIgnoreCaseAndTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String presenter, String title, LocalDateTime startTime);
+    List<Workshop> findByCategoryContainingIgnoreCaseAndPresenterContainingIgnoreCaseAndTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(String category, String presenter, String title, LocalDateTime startTime);
 
     // Find upcoming workshops
     List<Workshop> findByStartTimeAfterOrderByStartTimeAsc(

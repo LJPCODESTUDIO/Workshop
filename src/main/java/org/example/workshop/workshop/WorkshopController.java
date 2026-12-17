@@ -1,5 +1,7 @@
 package org.example.workshop.workshop;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +18,7 @@ import java.security.Principal;
 @Controller
 @RequestMapping("/workshops")
 public class WorkshopController {
+    private static final Logger log = LoggerFactory.getLogger(WorkshopController.class);
     private WorkshopService service;
     private BookingService bookingService;
 
@@ -27,10 +30,41 @@ public class WorkshopController {
     // GET requests
 
     // Get all workshops or filter by category
-    @ResponseBody
-    @GetMapping(produces = "application/json")
-    public List<WorkshopResponse> getWorkshops() {
-        return service.findAll();
+    @GetMapping(produces = "text/html")
+    public String getWorkshops(
+            @RequestParam(required = false, value = "category", defaultValue = "") String category,
+            @RequestParam(required = false, value = "presenter", defaultValue = "") String presenter,
+            @RequestParam(required = false, value = "title", defaultValue = "") String title,
+            Model model,
+            Principal principal) {
+
+        Long studentId = bookingService.getStudentId(principal.getName());
+        List<WorkshopView> workshops = service.findUpcoming(studentId);
+        if (!category.isEmpty()) {
+            if (!presenter.isEmpty()) {
+                if (!title.isEmpty()) {
+                    workshops = service.findByAll(studentId, category, presenter, title);
+                } else {
+                    workshops = service.findByCategoryAndPresenter(studentId, category, presenter);
+                }
+            } else if (!title.isEmpty()) {
+                workshops = service.findByCategoryAndTitle(studentId, category, title);
+            } else {
+                workshops = service.findByCategory(studentId, category);
+            }
+        } else if (!presenter.isEmpty()) {
+            if (!title.isEmpty()) {
+                workshops = service.findByPresenterAndTitle(studentId, presenter, title);
+            } else {
+                workshops = service.findByPresenter(studentId, presenter);
+            }
+        } else if (!title.isEmpty()) {
+            workshops = service.searchByTitle(studentId, title);
+        }
+
+
+        model.addAttribute("workshops", workshops);
+        return "workshops/list";
     }
 
     @ResponseBody
@@ -39,52 +73,52 @@ public class WorkshopController {
         return service.findById(id);
     }
 
-    @ResponseBody
-    @GetMapping("/search")
-    public List<WorkshopResponse> searchOrFilter(
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String presenter,
-            @RequestParam(required = false) String title)
-    {
-        if (category != null)
-        {
-            if(presenter != null)
-            {
-                if(title != null)
-                {
-                    return service.findByAll(category, presenter, title);
-                }
-                else
-                {
-                    return service.findByCategoryAndPresenter(category, presenter);
-                }
-            }
-            else if(title != null)
-            {
-                return service.findByCategoryAndTitle(category, title);
-            }
-            else
-            {
-                return service.findByCategory(category);
-            }
-        }
-        else if(presenter != null)
-        {
-            if(title != null)
-            {
-                return service.findByPresenterAndTitle(presenter, title);
-            }
-            else
-            {
-                return service.findByPresenter(presenter);
-            }
-        }
-        else if(title != null)
-        {
-            return service.searchByTitle(title);
-        }
-        return service.findAll();
-    }
+//    @ResponseBody
+//    @GetMapping("/search")
+//    public List<WorkshopResponse> searchOrFilter(
+//            @RequestParam(required = false) String category,
+//            @RequestParam(required = false) String presenter,
+//            @RequestParam(required = false) String title)
+//    {
+//        if (category != null)
+//        {
+//            if(presenter != null)
+//            {
+//                if(title != null)
+//                {
+//                    return service.findByAll(category, presenter, title);
+//                }
+//                else
+//                {
+//                    return service.findByCategoryAndPresenter(category, presenter);
+//                }
+//            }
+//            else if(title != null)
+//            {
+//                return service.findByCategoryAndTitle(category, title);
+//            }
+//            else
+//            {
+//                return service.findByCategory(category);
+//            }
+//        }
+//        else if(presenter != null)
+//        {
+//            if(title != null)
+//            {
+//                return service.findByPresenterAndTitle(presenter, title);
+//            }
+//            else
+//            {
+//                return service.findByPresenter(presenter);
+//            }
+//        }
+//        else if(title != null)
+//        {
+//            return service.searchByTitle(title);
+//        }
+//        return service.findAll();
+//    }
 
     // POST requests
     @ResponseBody
@@ -127,12 +161,12 @@ public class WorkshopController {
     }
 
     // Display all upcoming workshops
-    @GetMapping(produces = "text/html")
-    public String showWorkshops(Model model, Principal principal) {
-        Long studentId = bookingService.getStudentId(principal.getName());
-        model.addAttribute("workshops", service.findUpcoming(studentId));
-        return "workshops/list";
-    }
+//    @GetMapping(produces = "text/html")
+//    public String showWorkshops(Model model, Principal principal) {
+//        Long studentId = bookingService.getStudentId(principal.getName());
+//        model.addAttribute("workshops", service.findUpcoming(studentId));
+//        return "workshops/list";
+//    }
 
     // Display workshop details
     @GetMapping(value = "/{id}", produces = "text/html")

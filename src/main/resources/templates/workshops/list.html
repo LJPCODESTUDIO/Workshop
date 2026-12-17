@@ -13,6 +13,27 @@
 
     <p>Browse upcoming workshops and book an available seat.</p>
 
+    <h3>Filter Workshops by</h3>
+    <form class="filter-box" th:action="@{/workshops}" method="get">
+        <div class="input-group">
+            <label for="title">Title</label>
+            <input id="title" th:name="title">
+        </div>
+
+        <div class="input-group">
+            <label for="category">Category</label>
+            <input id="category" th:name="category">
+        </div>
+
+        <div class="input-group">
+            <label for="presenter">Presenter</label>
+            <input id="presenter" th:name="presenter">
+        </div>
+
+        <button type="submit">Filter</button>
+        <a class="button-link" th:href="@{/workshops}">Clear Filters</a>
+    </form>
+
     <p th:if="${#lists.isEmpty(workshops)}">
         There are currently no upcoming workshops.
     </p>

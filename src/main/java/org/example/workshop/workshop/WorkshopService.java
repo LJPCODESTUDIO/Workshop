@@ -1,5 +1,6 @@
 package org.example.workshop.workshop;
 
+import org.example.workshop.booking.Booking;
 import org.example.workshop.error.DuplicateWorkshopException;
 import org.example.workshop.error.WorkshopNotFoundException;
 import org.example.workshop.booking.BookingRepository;
@@ -7,6 +8,7 @@ import org.example.workshop.booking.RegistrationView;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -38,52 +40,52 @@ public class WorkshopService {
                 .orElseThrow(() -> new WorkshopNotFoundException(id));
     }
 
-    public List<WorkshopResponse> findByCategory(String category) {
-        return repository.findByCategoryIgnoreCaseOrderByIdAsc(category)
+    public List<WorkshopView> findByCategory(Long studentId, String category) {
+        return repository.findByCategoryContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(category, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
-    public List<WorkshopResponse> searchByTitle(String title) {
-        return repository.findByTitleContainingIgnoreCaseOrderByIdAsc(title)
+    public List<WorkshopView> searchByTitle(Long studentId, String title) {
+        return repository.findByTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(title, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
-    public List<WorkshopResponse> findByPresenter(String presenter) {
-        return repository.findByPresenterIgnoreCaseOrderByIdAsc(presenter)
+    public List<WorkshopView> findByPresenter(Long studentId, String presenter) {
+        return repository.findByPresenterContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(presenter, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
-    public List<WorkshopResponse> findByCategoryAndPresenter(String category, String presenter) {
-        return repository.findByCategoryIgnoreCaseAndPresenterIgnoreCaseOrderByIdAsc(category, presenter)
+    public List<WorkshopView> findByCategoryAndPresenter(Long studentId, String category, String presenter) {
+        return repository.findByCategoryContainingIgnoreCaseAndPresenterContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(category, presenter, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
-    public List<WorkshopResponse> findByCategoryAndTitle(String category, String title) {
-        return repository.findByCategoryIgnoreCaseAndTitleContainingIgnoreCaseOrderByIdAsc(category, title)
+    public List<WorkshopView> findByCategoryAndTitle(Long studentId, String category, String title) {
+        return repository.findByCategoryContainingIgnoreCaseAndTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(category, title, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
-    public List<WorkshopResponse> findByPresenterAndTitle(String presenter, String title) {
-        return repository.findByPresenterIgnoreCaseAndTitleContainingIgnoreCaseOrderByIdAsc(presenter, title)
+    public List<WorkshopView> findByPresenterAndTitle(Long studentId, String presenter, String title) {
+        return repository.findByPresenterContainingIgnoreCaseAndTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(presenter, title, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
-    public List<WorkshopResponse> findByAll(String category, String presenter, String title) {
-        return repository.findByCategoryIgnoreCaseAndPresenterIgnoreCaseAndTitleContainingIgnoreCaseOrderByIdAsc(category, presenter, title)
+    public List<WorkshopView> findByAll(Long studentId, String category, String presenter, String title) {
+        return repository.findByCategoryContainingIgnoreCaseAndPresenterContainingIgnoreCaseAndTitleContainingIgnoreCaseAndStartTimeAfterOrderByStartTimeAsc(category, presenter, title, LocalDateTime.now())
                 .stream()
-                .map(WorkshopResponse::from)
+                .map(w -> createWorkshopView(w, studentId))
                 .toList();
     }
 
@@ -273,9 +275,23 @@ public class WorkshopService {
                 .toList();
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void deletePastBooking(long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalStateException("Booking not found"));
+        Workshop workshop = repository.findByIdForUpdate(booking.getWorkshop().getId())
+                .orElseThrow(() -> new WorkshopNotFoundException(booking.getWorkshop().getId()));
+        if (workshop.getStartTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException(
+                    "You cannot delete a booking that hasn't happened yet");
+        }
+        bookingRepository.delete(booking);
+    }
+
     private AdminWorkshopView createAdminWorkshopView(Workshop workshop) {
         long bookingCount = bookingRepository.countByWorkshopId(workshop.getId());
         long seatsLeft = Math.max(0, workshop.getCapacity() - bookingCount);
+        boolean started = !workshop.getStartTime().isAfter(LocalDateTime.now());
         return new AdminWorkshopView(
                 workshop.getId(),
                 workshop.getTitle(),
@@ -285,7 +301,8 @@ public class WorkshopService {
                 workshop.getCapacity(),
                 workshop.getStartTime(),
                 bookingCount,
-                seatsLeft);
+                seatsLeft,
+                started);
     }
 
     // Validate REST API requests
