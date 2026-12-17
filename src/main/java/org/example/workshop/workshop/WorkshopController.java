@@ -29,12 +29,8 @@ public class WorkshopController {
     // Get all workshops or filter by category
     @ResponseBody
     @GetMapping(produces = "application/json")
-    public List<WorkshopResponse> getWorkshops(
-            @RequestParam(required = false) String category) {
-        if (category == null) {
-            return service.findAll();
-        }
-        return service.findByCategory(category);
+    public List<WorkshopResponse> getWorkshops() {
+        return service.findAll();
     }
 
     @ResponseBody
@@ -45,14 +41,49 @@ public class WorkshopController {
 
     @ResponseBody
     @GetMapping("/search")
-    public List<WorkshopResponse> searchForTitle(@RequestParam String title) {
-        return service.searchByTitle(title);
-    }
-
-    @ResponseBody
-    @GetMapping("/by-presenter")
-    public List<WorkshopResponse> getByPresenter(@RequestParam String presenter) {
-        return service.findByPresenter(presenter);
+    public List<WorkshopResponse> searchOrFilter(
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String presenter,
+            @RequestParam(required = false) String title)
+    {
+        if (category != null)
+        {
+            if(presenter != null)
+            {
+                if(title != null)
+                {
+                    return service.findByAll(category, presenter, title);
+                }
+                else
+                {
+                    return service.findByCategoryAndPresenter(category, presenter);
+                }
+            }
+            else if(title != null)
+            {
+                return service.findByCategoryAndTitle(category, title);
+            }
+            else
+            {
+                return service.findByCategory(category);
+            }
+        }
+        else if(presenter != null)
+        {
+            if(title != null)
+            {
+                return service.findByPresenterAndTitle(presenter, title);
+            }
+            else
+            {
+                return service.findByPresenter(presenter);
+            }
+        }
+        else if(title != null)
+        {
+            return service.searchByTitle(title);
+        }
+        return service.findAll();
     }
 
     // POST requests
