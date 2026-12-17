@@ -12,7 +12,8 @@ public record AdminWorkshopView(
         int capacity,
         LocalDateTime startTime,
         long bookingCount,
-        long seatsLeft
+        long seatsLeft,
+        boolean started
 
 ) {
 }

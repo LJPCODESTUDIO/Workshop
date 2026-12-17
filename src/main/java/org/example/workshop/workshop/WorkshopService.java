@@ -1,5 +1,6 @@
 package org.example.workshop.workshop;
 
+import org.example.workshop.booking.Booking;
 import org.example.workshop.error.DuplicateWorkshopException;
 import org.example.workshop.error.WorkshopNotFoundException;
 import org.example.workshop.booking.BookingRepository;
@@ -7,6 +8,7 @@ import org.example.workshop.booking.RegistrationView;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -230,6 +232,19 @@ public class WorkshopService {
         repository.delete(workshop);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void deletePastBooking(long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalStateException("Booking not found"));
+        Workshop workshop = repository.findByIdForUpdate(booking.getWorkshop().getId())
+                .orElseThrow(() -> new WorkshopNotFoundException(booking.getWorkshop().getId()));
+        if (workshop.getStartTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException(
+                    "You cannot delete a booking that hasn't happened yet");
+        }
+        bookingRepository.delete(booking);
+    }
+
     public List<RegistrationView> findRegistrations(long id) {
         if (!repository.existsById(id)) {
             throw new WorkshopNotFoundException(id);
@@ -248,6 +263,7 @@ public class WorkshopService {
     private AdminWorkshopView createAdminWorkshopView(Workshop workshop) {
         long bookingCount = bookingRepository.countByWorkshopId(workshop.getId());
         long seatsLeft = Math.max(0, workshop.getCapacity() - bookingCount);
+        boolean started = !workshop.getStartTime().isAfter(LocalDateTime.now());
         return new AdminWorkshopView(
                 workshop.getId(),
                 workshop.getTitle(),
@@ -257,7 +273,8 @@ public class WorkshopService {
                 workshop.getCapacity(),
                 workshop.getStartTime(),
                 bookingCount,
-                seatsLeft);
+                seatsLeft,
+                started);
     }
 
     // Validate REST API requests

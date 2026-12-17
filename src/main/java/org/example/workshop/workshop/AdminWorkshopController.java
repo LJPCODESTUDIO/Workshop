@@ -152,6 +152,20 @@ public class AdminWorkshopController {
         return "redirect:/admin/workshops";
     }
 
+    @PostMapping("{id}/registrations/{bookingId}/delete")
+    public String deletePastBooking(@PathVariable Long id, @PathVariable Long bookingId, RedirectAttributes redirectAttributes) {
+        try {
+            service.deletePastBooking(bookingId);
+
+            redirectAttributes.addFlashAttribute("success", "Booking deleted succefully");
+        }
+        catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/admin/workshops/" + id + "/registrations";
+    }
+
     private void setCreateFormAttributes(Model model) {
 
         model.addAttribute("heading", "New Workshop");
